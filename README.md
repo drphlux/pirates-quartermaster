@@ -16,6 +16,12 @@ py -3 -m venv .venv
 
 The launcher compiles the included C# merchant OCR reader using the Windows .NET Framework compiler on first run. A writable project directory is required. Open <http://127.0.0.1:18740> on the same computer. Close the server console to stop it.
 
+## Finding supplies
+
+Port Finder opens on Food and searches within 25 map units of the ship in your latest save. Select a commodity, set the quantity and pick a radius. Lowest price breaks ties by distance. Nearest first breaks ties by price. Select a port in the list to see its bearing on the chart. Distances are straight-line game map units. Land and wind can change the actual sailing route.
+
+Cannon stock is unknown in saves. Ports with a matching counter reading and sufficient stock are listed before unconfirmed offers.
+
 ## Pages
 
 | Dashboard view | Data |

@@ -1,4 +1,4 @@
-const viewNames = {market:'Merchant Ledger',status:'Status',fleet:'Fleet Status',personal:'Personal Status',
+const viewNames = {finder:'Port Finder',market:'Merchant Ledger',status:'Status',fleet:'Fleet Status',personal:'Personal Status',
   log:"Captain's Log",treasure:'Treasure Map',world:'World Map',pirates:'Top 10 Pirates',pedia:'Pirate-O-Pedia'};
 const byId = id => document.getElementById(id);
 let observations = [], latestSave, renderedKey;
@@ -80,10 +80,12 @@ function detailsFor(id,save) {
 
 function selectPage(){
   const key=location.hash.slice(1);
-  const id=Object.hasOwn(viewNames,key)?key:'market';
+  const id=Object.hasOwn(viewNames,key)?key:'finder';
   for(const b of byId('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.page===id));
-  byId('merchants').hidden=id!=='market';byId('journal').hidden=id==='market';
-  if(id==='market')return;
+  byId('finder').hidden=id!=='finder';
+  byId('merchants').hidden=id!=='market';
+  byId('journal').hidden=id==='market'||id==='finder';
+  if(id==='market'||id==='finder')return;
   const entry=observations.find(x=>x.id===id);
   const version=[id,entry?.time,latestSave?.time,latestSave?.file].join('|');
   if(renderedKey===version)return;
