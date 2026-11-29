@@ -1,0 +1,45 @@
+# Pirates’ Quartermaster
+
+A local Windows companion for the 2004 Steam edition of Sid Meier’s Pirates! Keep the dashboard beside the game to compare merchant prices, check fleet stores and revisit the last status page you saw.
+
+## Run
+
+Use 64-bit Windows 10/11, Python 3.10 or newer, and an OCR language installed in Windows. The 16:9 screen reader was calibrated using a 1920 × 1080 window with the stock English interface. The save reader works independently of the widescreen mod.
+
+From PowerShell in the source directory:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& ".\Start Pirates Quartermaster.cmd"
+```
+
+The launcher compiles the included C# merchant OCR reader using the Windows .NET Framework compiler on first run. A writable project directory is required. Open <http://127.0.0.1:18740> on the same computer. Close the server console to stop it.
+
+## Pages
+
+| Dashboard view | Data |
+| --- | --- |
+| Merchant Ledger | Latest save with market prices and stock by port, plus foreground trade-screen OCR and local observation history |
+| Status | Last observed page, saved crew and gold, cargo chart |
+| Fleet Status | Last observed ships and specialists, saved fleet size, crew and guns |
+| Personal Status | Last observed ranks and achievements, saved wealth, relatives and cities found |
+| Captain's Log | Latest visible log entries and international relations |
+| Treasure Map | Latest visible fragment or empty map page |
+| World Map | Latest visible game map and an interactive plot of saved port and player positions |
+| Top 10 Pirates | Latest visible rankings, saved gold chart and statistics |
+| Pirate-O-Pedia | Latest visible index or article with a recognizable toolbar |
+
+Leave a status screen open in the foreground for at least three seconds. Each tab retains the latest recognized view, including its observation time. Select the image to inspect it at full size. Scrolling a log or opening a different map replaces the previous view on that tab. Unseen pages show a waiting message. Saved figures carry their own timestamp and can lag behind the screen.
+
+## Data and compatibility
+
+The server watches the newest `.pirates_savegame` in the Windows Documents game folder. Save decoding targets the retail game format shipped on Steam. The trade screen reader checks commodity rows against total stock and leaves incomplete reads out of history. Cannon stock comes from the screen. A port inferred from its price signature is labeled as a match.
+
+Status recognition uses the selected toolbar icon and its neighboring icons. Window size, skins, hidden toolbars and graphics drivers can affect recognition. The eight most recently observed page images stay on the user's PC, one per page across all campaigns. The server stores these images and numeric observations in `observations.sqlite3`. It binds to loopback and reads game files without modifying them. Access to the local dashboard gives access to this gameplay information.
+
+## Development
+
+Run `build.cmd` to rebuild the OCR executable, and `python -m unittest discover -s tests` for the regression tests. The HTTP endpoints include `/market.json`, `/history.json`, `/pages.json` and `/page/<id>`. Page IDs are listed by `/pages.json`.
+
+Save field interpretation draws on Jack Langsdorf’s published [Pirates! save-format research](https://gist.github.com/pmartinez8241/56c8bf911646640ef3ba114959c8f2e7). All game files, saves and screenshots are supplied locally by the player. This independent companion is distributed under the [MIT license](LICENSE).
