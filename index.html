@@ -13,7 +13,7 @@ main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacin
 <header><div class="mast"><span class="seal" aria-hidden="true">&#10037;</span><div><h1>Pirates&rsquo; Quartermaster</h1><p id="campaign">Reading game saves&hellip;</p></div></div></header>
 <nav id="tabs" aria-label="Dashboard pages"></nav>
 <main id="finder">
-<div class="intro"><h2 class="display">Port finder</h2><p>Find supplies within sailing distance of your last saved position.</p></div>
+<div class="intro"><h2 class="display">Port finder</h2><p>Find supplies within sailing distance of your last saved position. <a href="#port">Open your port briefing</a></p></div>
 <div class="finder-layout"><section aria-labelledby="supply"><h3 id="supply">Find supplies</h3>
 <div class="goods" id="commodity" role="group" aria-label="Commodity"></div>
 <div class="controls"><label>Search radius<select id="radius"><option value="10">10 map units</option><option selected value="25">25 map units</option><option value="50">50 map units</option><option value="100">100 map units</option><option value="all">All ports</option></select></label>
@@ -22,6 +22,26 @@ main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacin
 <div class="result" aria-live="polite"><span class="label" id="pickLabel">Lowest price nearby</span><h3 id="pick">Waiting for your position</h3><p id="quote">Save your game to load port markets.</p></div>
 </section><section class="chartpanel" aria-labelledby="chartTitle"><h3 id="chartTitle">Sailing chart</h3><figure><canvas id="sailing" width="680" height="276" aria-label="Relative port positions around your saved ship"></canvas><figcaption id="chartLegend">Diamond = ship &nbsp; &middot; &nbsp; Gold ring = selected port</figcaption></figure></section></div>
 <section class="listpanel"><div class="listhead"><h3>Ports in range</h3><p id="counts"></p></div><div class="scroll" id="offers"></div><p class="note" id="stockNote"></p><p class="note" id="positionTime"></p></section>
+</main>
+<main id="inPort" hidden>
+<div class="intro"><h2 class="display" id="portTitle">In port</h2><p id="portStamp">Waiting for a game save.</p></div>
+<section>
+<div class="controls">
+<label>Departure port<select id="hintOrigin"><option value="">Follow saved port</option></select></label>
+<label>Maximum distance<select id="hintRadius"><option value="10">10 map units</option><option value="25">25 map units</option><option value="50">50 map units</option></select></label>
+</div>
+<h3>Local leads</h3><p class="note">World activity lists traffic linked to a port. Log entries show when you heard about a sighting.</p><div id="hintLeads"></div>
+</section>
+<div class="finder-layout"><section><h3>Governor and garrison</h3><p id="hintTown"></p><p id="hintRelations"></p></section>
+<section><h3>Captains and missions</h3><p id="hintRival"></p><p id="hintProgress"></p><a href="#log">Captain’s Log</a> &nbsp;·&nbsp; <a href="#pirates">Top 10 Pirates</a></section></div>
+<section class="listpanel"><div class="listhead"><h3>Trade before departure</h3><label>Free tons to use <input type="number" id="hintHold" min="0" step="1" value="10" style="width:6em"></label></div>
+<div class="result" aria-live="polite"><span class="label">Suggested trade run</span><h3 id="hintRoute">Waiting for markets</h3><p id="hintDeal"></p></div>
+<div class="scroll" id="hintManifest"></div>
+<p class="note">Set free tons to the space you want to trade with. Estimates use quoted prices and exclude voyage costs.</p>
+</section>
+<section><h3>Other nearby buyers</h3><div class="scroll" id="hintAlternatives"></div></section>
+<section><h3>Before you sail</h3><p id="hintFood"></p><p>At the tavern, ask the traveler about map pieces and special items. His offers vary by visit.</p>
+<a href="#log">Captain’s Log</a> &nbsp;·&nbsp; <a href="#treasure">Treasure Map</a></section>
 </main>
 <main id="journal" hidden>
 <section><h2 id="pageTitle"></h2><p id="pageStamp"></p>
@@ -172,6 +192,7 @@ renderFinder();
 
 function render(){
   renderFinder();
+  renderPortHints();
   if(!snapshot)return;
   const {save,live,screen,save_note}=snapshot;
   el('campaign').textContent=save?save.header.split('|').join(' · '):'Waiting for a game save';

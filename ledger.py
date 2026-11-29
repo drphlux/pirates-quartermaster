@@ -34,6 +34,57 @@ def update(**fields):
         STATE.update(fields)
 
 
+def port_intelligence(data, cities, names):
+    log = cities + 128 * (32 + 148)
+    world = log + 1000 * 28 + 4
+    quests = world + 30 * 32
+    factions = ("Spanish", "English", "French", "Dutch")
+    leads = []
+
+    def add(city, source, title, stamp=None):
+        if 0 <= city < len(names) and names[city]:
+            xy = struct.unpack_from("<II", data, cities + 32 * city)
+            if any(xy):
+                leads.append(dict(place=names[city], xy=xy, source=source, title=title, stamp=stamp))
+
+    purposes = {1: "Diplomatic ultimatum", 2: "Peace envoy", 3: "Immigrant transport",
+                4: "Medicine shipment", 5: "New governor in transit", 6: "Pirate raiders",
+                7: "Invasion force", 8: "Sugar plants in transit", 9: "War canoes",
+                10: "Troop transport", 11: "Amnesty envoy", 12: "Treasure ship",
+                13: "Military payroll", 14: "Grain shipment", 15: "New warship"}
+    for i in range(64):
+        kind, city, _, _, _, purpose = struct.unpack_from("<6i", data, quests + i * 32)
+        if kind == 30:
+            add(city, "Mission record", "Wanted criminal")
+        elif kind in (10, 12, 13, 14) and purpose in purposes:
+            add(city, "World activity", purposes[purpose])
+
+    # Read the fixed log slots by event type and order reports by game time.
+    reports = {5: "Governor sailing here", 6: "Pirate attack reported", 15: "Pirate hunter departure",
+               64: "Treasure fleet reported en route"}
+    for i in range(1000):
+        offset = log + i * 28
+        event, subject = data[offset], data[offset + 4]
+        detail, _, stamp = struct.unpack_from("<3I", data, offset + 8)
+        if event in reports:
+            add(subject, "Captain’s Log", reports[event], stamp)
+        elif event == 66 and subject < len(factions):
+            add(detail, "Captain’s Log", factions[subject] + " smuggler reported en route", stamp)
+        elif event == 68:
+            villain = {40: "Colonel Mendoza", 41: "Baron Raymondo", 42: "Marquis Montalban"}.get(detail)
+            add(subject, "Captain’s Log", (villain or "Villain") + " sighted", stamp)
+        elif event in (39, 69):
+            add(detail, "Captain’s Log", "Criminal captured" if event == 39 else "Wanted criminal reported", stamp)
+    relations = []
+    for first in range(4):
+        for second in range(first + 1, 4):
+            state = struct.unpack_from("<I", data, world + (16 + first) * 32 + (second - 1) * 4)[0]
+            if state == 1 or state & 255 == 255:
+                relations.append(dict(nations=[first, second], state="war" if state == 1 else "peace"))
+    now = struct.unpack_from("<I", data, world + 23 * 32 + 28)[0]
+    return dict(leads=leads, ticks=now, relations=relations)
+
+
 def decode(data):
     def integer(pos):
         return struct.unpack_from("<I", data, pos)[0]
@@ -70,7 +121,8 @@ def decode(data):
         gold, _, food, lux, goods, spice, sugar = struct.unpack_from("<7I", data, market)
         stock = [min(food, 99), min(lux // 2, 49), min(goods, 99), min(spice // 2, 49), min(sugar, 99), None]
         ports.append(dict(id=i, name=name, prices=prices, stock=stock, gold=gold // 3,
-                          xy=list(struct.unpack_from("<II", data, city)), nation=data[city + 12]))
+                          xy=list(struct.unpack_from("<II", data, city)), nation=data[city + 12],
+                          population=data[city + 13] * 200, soldiers=data[city + 14] * 20))
     if not ports:
         raise ValueError("No priced ports found")
     captain = dict(crew=integer(pos + 76), gold=integer(pos + 80),
@@ -87,7 +139,8 @@ def decode(data):
                                 towns=towns, promotions=promotions, treasures=treasures, items=items))
     valid_ranks = sorted(row["rank"] for row in leaderboard) == list(range(1,11))
     return dict(header=header, current=names[last_port] if last_port < len(names) else "", ports=ports,
-                captain=captain, xy=position, leaderboard=sorted(leaderboard, key=lambda row: row["rank"]) if valid_ranks else [])
+                captain=captain, xy=position, intel=port_intelligence(data, cities, names),
+                leaderboard=sorted(leaderboard, key=lambda row: row["rank"]) if valid_ranks else [])
 
 
 def remember(source, record):

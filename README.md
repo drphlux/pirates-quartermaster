@@ -24,6 +24,10 @@ Cannon stock is unknown in saves. Ports with a matching counter reading and suff
 
 ## Pages
 
+Open **In Port** for a briefing on the last saved port, or choose a town manually. The briefing shows nearby shipments and mission records, dated captain and criminal sightings when recorded, the local garrison, diplomatic relations and campaign progress. A ship’s association with a port is a lead. Its actual position and the availability of a player mission can change.
+
+Set the radius and your free cargo space to see suggested loads for nearby buyers. The planner fills space with the highest margins per ton first and limits purchases by available stock, the captain’s saved gold and the buyer’s funds. Each run is an independent estimate.
+
 | Dashboard view | Data |
 | --- | --- |
 | Merchant Ledger | Latest save with market prices and stock by port, plus foreground trade-screen OCR and local observation history |
