@@ -9,7 +9,7 @@
 <div class="finder-layout"><section aria-labelledby="supply"><h3 id="supply">Find supplies</h3>
 <div class="goods" id="commodity" role="group" aria-label="Commodity"></div>
 <div class="controls"><label>Search radius<select id="radius"><option value="10">10 map units</option><option selected value="25">25 map units</option><option value="50">50 map units</option><option value="100">100 map units</option><option value="all">All ports</option></select></label>
-<label>Sort by<select id="priority"><option value="price">Lowest price</option><option value="distance">Nearest first</option></select></label>
+<label>Sort by<select id="priority"><option value="price">Lowest price</option><option value="highest">Highest price in range</option><option value="distance">Nearest first</option></select></label>
 <label id="amountLabel"><span id="amountUnit">Tons needed</span><input id="amount" type="number" min="1" step="1" value="1"></label></div>
 <div class="result" aria-live="polite"><span class="label" id="pickLabel">Lowest price nearby</span><h3 id="pick">Waiting for your position</h3><p id="quote">Save your game to load port markets.</p><a href="#world" id="chartPort" hidden>Show on world map</a></div>
 </section><section class="chartpanel" aria-labelledby="chartTitle"><h3 id="chartTitle">Sailing chart</h3><figure><canvas id="sailing" width="680" height="276" aria-label="Relative port positions around your saved ship"></canvas><figcaption id="chartLegend">Diamond = ship &nbsp; &middot; &nbsp; Gold ring = selected port</figcaption></figure></section></div>
@@ -96,6 +96,9 @@ function findPorts(save, index, radius, minimum, order) {
     const bearing = distance ? directions[(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8] : 'Here';
     ports.push({id:p.id,name:p.name,dx,dy,distance,bearing,stock,price});
   }
+  if (order === 'highest') {
+    return ports.sort((a,b) => b.price-a.price || a.distance-b.distance || a.name.localeCompare(b.name));
+  }
   return ports.sort((a,b) => Number(a.stock == null)-Number(b.stock == null) ||
     (order === 'distance' ? a.distance-b.distance || a.price-b.price : a.price-b.price || a.distance-b.distance) ||
     a.name.localeCompare(b.name));
@@ -156,8 +159,10 @@ function renderFinder() {
   el('amountUnit').textContent=commodityIndex===5?'Guns needed':'Tons needed';
   const known=rows.filter(r=>r.stock!=null).length;
   el('counts').textContent=hasPosition&&valid ? known+' stocked'+(rows.length>known?' · '+(rows.length-known)+' unconfirmed':'') : '';
-  el('pickLabel').textContent=picked&&picked.stock==null?'Stock unconfirmed':
-    picked && picked.id!==rows[0]?.id?'Selected port':order==='price'?'Lowest price in range':'Closest stocked port';
+  const rankingLabel={price:'Lowest price in range',highest:'Highest price in range',distance:'Closest stocked port'};
+  if(picked && picked.stock==null && order!=='highest')el('pickLabel').textContent='Stock unconfirmed';
+  else if(picked && picked.id!==rows[0]?.id)el('pickLabel').textContent='Selected port';
+  else el('pickLabel').textContent=rankingLabel[order];
   el('pick').textContent=!valid?'Enter a quantity':!hasPosition?'Waiting for your position':picked?picked.name:'No matching ports';
   el('chartPort').hidden=!picked;
   el('chartPort').onclick=()=>{if(picked){location.hash='world';selectPage();selectSite(picked.id,true)}};
