@@ -1,15 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pirates’ Quartermaster</title>
-<style>
-:root {color-scheme:light;--ink:#172f32;--sea:#135959;--muted:#536967;--paper:#fbfaf5;--line:#cbd7cf;--ochre:#efc375;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#eeeee5}
-*{box-sizing:border-box}body{margin:0}header{background:#102e32;color:white;border-bottom:3px solid #cfab70}.mast,nav,main{width:min(1200px,94%);margin:auto}.mast{display:flex;align-items:center;gap:15px;padding:19px 0}header h1{font:500 clamp(1.45rem,3vw,2rem)/1.05 Georgia,serif;letter-spacing:-.035em;margin:0}.seal{border:1px solid #9eaa88;border-radius:50%;height:43px;width:43px;color:var(--ochre);display:grid;place-items:center;font:32px Georgia}.mast p{color:#c1d5c9;font-size:.78rem;margin:5px 0 0}
-nav{display:flex;gap:12px;overflow-x:auto;border-bottom:1px solid #bdcbc2;margin-bottom:26px}nav button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;padding:14px 3px;font-weight:600;color:#536967}nav button[aria-pressed=true]{border-color:var(--sea);color:var(--ink)}button,select,input{font:inherit}button,select,summary{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #cc8736;outline-offset:2px}
-main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacing:-.035em;margin:0}h2.display{font-size:clamp(2.2rem,4.5vw,3.5rem)}p,figcaption{color:var(--muted);line-height:1.45}section,details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 16px}.intro{margin-bottom:20px}.intro p{margin:5px 0}.finder-layout{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:16px;align-items:stretch}.finder-layout section{margin:0}.controls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.controls label,label{font-size:.86rem;color:var(--muted)}select,input{max-width:100%;padding:8px 10px;border:1px solid #a8bbb0;border-radius:5px;background:#fffef9;color:var(--ink)}.controls label{display:grid;gap:5px}.controls input{width:6.4em}.goods{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.goods button{font-size:.86rem;font-weight:600;padding:7px 11px;border:1px solid #b9c9c0;border-radius:20px;background:transparent;color:var(--ink)}.goods button[aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
-.result{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.label{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sea)}#pick{margin:5px 0;font-size:2rem}#quote{margin:6px 0 0;font-size:1rem;color:var(--ink)}.chartpanel{background:#133c40;border-color:#133c40;color:#f3f0dd;overflow:hidden}.chartpanel h3{font-size:1.45rem}.chartpanel figure{margin:6px 0 0}.chartpanel canvas{width:100%;height:auto;display:block}.chartpanel figcaption{color:#c3d4cb;font-size:.8rem}
-.listpanel{margin-top:16px}.listhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.listhead p{font-size:.85rem;margin:0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.93rem;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px 9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-size:.76rem;color:var(--muted)}.scroll{overflow:auto;margin-top:10px}.portlink{color:var(--sea);font-weight:650;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:3px}.chosen{background:#e3eee4}.note{font-size:.85rem;margin:9px 0 0}#history{max-height:30vh;overflow:auto}summary{font-weight:600}a{color:var(--sea)}[hidden]{display:none!important}#capture{display:block;width:100%;height:auto;border-radius:7px}#summary{display:flex;flex-wrap:wrap;gap:12px}#summary p{border-left:2px solid #b78b51;padding:5px 11px}.plot{display:block;max-width:100%;height:auto;background:#112b32;border-radius:5px}.bars{display:grid;gap:5px;max-width:640px}.bar{display:grid;grid-template-columns:minmax(90px,1fr) 3fr auto;gap:8px}.bar progress{width:100%;accent-color:var(--sea)}figure{margin:14px 0}#merchants label{display:inline-block;margin:6px 12px 3px 0}
-@media(max-width:760px){.finder-layout{grid-template-columns:1fr}.chartpanel canvas{max-height:225px}.mast,main,nav{width:94%}section,details{padding:15px}.controls{gap:8px}nav{margin-bottom:18px}}
-</style>
+<link rel="stylesheet" href="/quartermaster.css">
 <header><div class="mast"><span class="seal" aria-hidden="true">&#10037;</span><div><h1>Pirates&rsquo; Quartermaster</h1><p id="campaign">Reading game saves&hellip;</p></div></div></header>
 <nav id="tabs" aria-label="Dashboard pages"></nav>
 <main id="finder">
@@ -19,7 +11,7 @@ main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacin
 <div class="controls"><label>Search radius<select id="radius"><option value="10">10 map units</option><option selected value="25">25 map units</option><option value="50">50 map units</option><option value="100">100 map units</option><option value="all">All ports</option></select></label>
 <label>Sort by<select id="priority"><option value="price">Lowest price</option><option value="distance">Nearest first</option></select></label>
 <label id="amountLabel"><span id="amountUnit">Tons needed</span><input id="amount" type="number" min="1" step="1" value="1"></label></div>
-<div class="result" aria-live="polite"><span class="label" id="pickLabel">Lowest price nearby</span><h3 id="pick">Waiting for your position</h3><p id="quote">Save your game to load port markets.</p></div>
+<div class="result" aria-live="polite"><span class="label" id="pickLabel">Lowest price nearby</span><h3 id="pick">Waiting for your position</h3><p id="quote">Save your game to load port markets.</p><a href="#world" id="chartPort" hidden>Show on world map</a></div>
 </section><section class="chartpanel" aria-labelledby="chartTitle"><h3 id="chartTitle">Sailing chart</h3><figure><canvas id="sailing" width="680" height="276" aria-label="Relative port positions around your saved ship"></canvas><figcaption id="chartLegend">Diamond = ship &nbsp; &middot; &nbsp; Gold ring = selected port</figcaption></figure></section></div>
 <section class="listpanel"><div class="listhead"><h3>Ports in range</h3><p id="counts"></p></div><div class="scroll" id="offers"></div><p class="note" id="stockNote"></p><p class="note" id="positionTime"></p></section>
 </main>
@@ -43,13 +35,23 @@ main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacin
 <section><h3>Before you sail</h3><p id="hintFood"></p><p>At the tavern, ask the traveler about map pieces and special items. His offers vary by visit.</p>
 <a href="#log">Captain’s Log</a> &nbsp;·&nbsp; <a href="#treasure">Treasure Map</a></section>
 </main>
+<main id="atlas" hidden>
+<div class="intro"><h2 class="display">World Map</h2><p>Click a place to inspect it. Drag to pan, scroll or pinch to zoom.</p></div>
+<div class="atlas-layout" id="atlasFrame"><section aria-label="Caribbean chart">
+<div class="maptools"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+<output id="atlasZoom" aria-label="Zoom level">1.0×</output><button type="button" id="fitWorld">Full map</button><button type="button" id="myShip">My ship</button><button type="button" id="expandMap">Full screen</button>
+<label><input type="checkbox" id="minorSites" checked> Settlements</label><label><input id="atlasLabels" type="checkbox" checked> Names</label></div>
+<canvas id="atlasCanvas" tabindex="0" aria-label="Caribbean map. Arrow keys pan, plus and minus zoom. All sites are also available in the place selector."></canvas>
+<div class="maptools"><label>Find a place <select id="atlasSites"><option value="">Choose a port or settlement</option></select></label></div>
+<p class="note" id="atlasStamp">White diamond marks your ship. Markers show national flags by colour.</p></section>
+<aside><section id="atlasIntel" aria-live="polite"><h3>Harbour information</h3><p>Select a marker or choose a place from the list.</p></section></aside></div></main>
 <main id="journal" hidden>
 <section><h2 id="pageTitle"></h2><div id="savedLog" hidden></div><p id="pageStamp"></p>
-<a id="fullFrame" target="_blank" rel="noopener" hidden><img id="capture" alt="" hidden></a>
+
 <div id="saveDetails"></div></section>
 </main>
 <main id="merchants">
-<section><h2>Merchant counter</h2><p id="screen"></p><div class="scroll" id="live"></div></section>
+
 <section><h2>Port markets</h2><p id="saved"></p>
 <label>Port <input id="query" type="search" placeholder="Filter by name"></label>
 <label>Show <select id="metric"><option value="prices">Price in gold</option><option value="stock">Merchant stock</option></select></label>
@@ -57,6 +59,7 @@ main{padding-bottom:26px}h2,h3{font:500 1.65rem/1.13 Georgia,serif;letter-spacin
 <div class="scroll" id="markets"></div></section>
 <details id="historyBox"><summary>Recent observations</summary><div id="history"></div></details>
 </main>
+<script src="/atlas.js"></script>
 <script src="/journal.js"></script>
 <script>
 const goods=['Food','Luxuries','Goods','Spice','Sugar','Cannon'];
@@ -75,7 +78,7 @@ let commodityIndex = 0;
 let selectedPort = null;
 let lastFinderState = '';
 
-function findPorts(save, live, index, radius, minimum, order) {
+function findPorts(save, index, radius, minimum, order) {
   const point = xy => Array.isArray(xy) && xy.length === 2 && xy.every(Number.isFinite);
   if (!point(save?.xy)) return [];
   const ports = [];
@@ -84,16 +87,11 @@ function findPorts(save, live, index, radius, minimum, order) {
     const dx = p.xy[0] - save.xy[0], dy = p.xy[1] - save.xy[1];
     const distance = Math.hypot(dx, dy);
     if (distance > radius) continue;
-    let stock = p.stock[index], price = p.prices[index], observed = false;
-    // A counter reading is only attributable when the save's price signature identifies a single port.
-    if (index === 5 && live?.match === p.name && live.time >= save.time &&
-        live.prices.every((v,i) => v === p.prices[i]) && Number.isFinite(live.stock[index])) {
-      stock = live.stock[index]; price = live.prices[index]; observed = true;
-    }
+    const stock=p.stock[index], price=p.prices[index];
     if (!Number.isFinite(price) || price <= 0 || (stock != null && stock < minimum)) continue;
     const directions = ['N','NE','E','SE','S','SW','W','NW'];
     const bearing = distance ? directions[(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8] : 'Here';
-    ports.push({id:p.id,name:p.name,dx,dy,distance,bearing,stock,price,observed});
+    ports.push({id:p.id,name:p.name,dx,dy,distance,bearing,stock,price});
   }
   return ports.sort((a,b) => Number(a.stock == null)-Number(b.stock == null) ||
     (order === 'distance' ? a.distance-b.distance || a.price-b.price : a.price-b.price || a.distance-b.distance) ||
@@ -106,7 +104,13 @@ function sailingChart(rows, selected, hasPosition, radius) {
   ctx.clearRect(0,0,w,h);
   const extent = Number.isFinite(radius) ? radius : Math.max(10,...rows.map(r=>r.distance));
   const scale = (cy-21)/extent;
-  ctx.lineWidth = 1; ctx.strokeStyle='#326064';
+  if(terrainImage && hasPosition){
+    const [x,y]=snapshot.save.xy;
+    ctx.save();ctx.globalAlpha=.56;
+    ctx.drawImage(terrainImage,cx-(x+.5)*scale,cy-(worldHeight-.5-y)*scale,worldWidth*scale,worldHeight*scale);
+    ctx.restore();
+  }
+  ctx.lineWidth = 1; ctx.strokeStyle='rgba(190,214,223,.21)';
   ctx.beginPath();
   for (let x=cx%38; x<w; x+=38) {ctx.moveTo(x,0);ctx.lineTo(x,h)}
   for (let y=cy%38; y<h; y+=38) {ctx.moveTo(0,y);ctx.lineTo(w,y)}
@@ -134,11 +138,11 @@ function sailingChart(rows, selected, hasPosition, radius) {
 }
 
 function renderFinder() {
-  const save=snapshot?.save, live=snapshot?.live;
+  const save=snapshot?.save;
   const radius=el('radius').value==='all'?Infinity:Number(el('radius').value);
   const minimum=el('amount').valueAsNumber, order=el('priority').value;
   const valid=Number.isSafeInteger(minimum) && minimum>=1;
-  const rows=valid ? findPorts(save,live,commodityIndex,radius,minimum,order) : [];
+  const rows=valid ? findPorts(save,commodityIndex,radius,minimum,order) : [];
   const hasPosition=Array.isArray(save?.xy)&&save.xy.length===2&&save.xy.every(Number.isFinite);
   const picked=rows.find(r=>r.id===selectedPort) || rows[0];
   const key=JSON.stringify([rows,save?.xy,save?.file,save?.time,snapshot?.save_note,commodityIndex,minimum,order,el('radius').value,picked?.id]);
@@ -152,18 +156,20 @@ function renderFinder() {
   el('pickLabel').textContent=picked&&picked.stock==null?'Stock unconfirmed':
     picked && picked.id!==rows[0]?.id?'Selected port':order==='price'?'Lowest price in range':'Closest stocked port';
   el('pick').textContent=!valid?'Enter a quantity':!hasPosition?'Waiting for your position':picked?picked.name:'No matching ports';
+  el('chartPort').hidden=!picked;
+  el('chartPort').onclick=()=>{if(picked){location.hash='world';selectPage();selectSite(picked.id,true)}};
   const distanceText=r=>r.distance===0?'At your saved position':r.distance.toFixed(1)+' map units '+r.bearing;
   el('quote').textContent=!valid?'Enter a whole number of one or more.':!hasPosition?'Save your game to load port markets.':
     picked?picked.price+' gold / '+unitPrice+' · '+(picked.stock==null?'Stock unknown':picked.stock+' '+unit+' available')+' · '+distanceText(picked):
     'Try a wider radius or a smaller quantity.';
   el('positionTime').textContent=hasPosition?'Ship position and markets from '+clock(save.time)+'. Distance is measured in a straight line.':'';
   if(snapshot?.save_note)el('positionTime').textContent+=' '+snapshot.save_note;
-  el('stockNote').textContent=commodityIndex===5?'Saves contain cannon prices. A uniquely matched merchant reading supplies stock for that port.':'';
+  el('stockNote').textContent=commodityIndex===5?'The save lists cannon prices. Merchant cannon quantities are unknown.':'';
   const panel=el('offers');
   if(rows.length) {
     const active=document.activeElement?.dataset.portId;
     table(panel,['Port','Gold / '+unitPrice,'In stock','Map units','Bearing'],rows.map(r=>[
-      r.name,r.price,r.stock==null?'Unknown':r.stock+' '+unit+(r.observed?' (counter)':''),r.distance.toFixed(1),r.bearing]));
+      r.name,r.price,r.stock==null?'Unknown':r.stock+' '+unit,r.distance.toFixed(1),r.bearing]));
     Array.from(panel.querySelector('tbody').rows).forEach((tr,i)=>{
       const r=rows[i], button=document.createElement('button');
       button.type='button';button.className='portlink';button.textContent=r.name;button.dataset.portId=String(r.id);
@@ -194,23 +200,21 @@ function render(){
   renderFinder();
   renderPortHints();
   if(!snapshot)return;
-  const {save,live,screen,save_note}=snapshot;
+  const {save,save_note}=snapshot;
   el('campaign').textContent=save?save.header.split('|').join(' · '):'Waiting for a game save';
-  el('screen').textContent=screen+(live?' · Last read '+clock(live.time)+(live.match?' · Prices match '+live.match:'')+' · Merchant gold '+live.gold:'');
-  if(live)table(el('live'),['Commodity','Price (gold)','Stock'],goods.map((g,i)=>[g,live.prices[i],live.stock[i]+(i===5?' guns':' tons')]));
   if(!save)return;
   const metric=el('metric').value, sort=el('sort').value;
   const ports=save.ports.filter(p=>p.name.toLowerCase().includes(el('query').value.toLowerCase()));
   ports.sort((a,b)=>sort!=='' && a[metric][sort]!=null && b[metric][sort]!=null && a[metric][sort]!==b[metric][sort] ?
     (metric==='prices'?1:-1)*(a[metric][sort]-b[metric][sort]):a.name.localeCompare(b.name));
-  el('saved').textContent='Last save '+clock(save.time)+' · '+save.file+' · '+ports.length+' priced ports'+(metric==='stock'?' · Cannon stock requires a counter reading':'')+(save_note?' · '+save_note:'');
+  el('saved').textContent='Last save '+clock(save.time)+' · '+save.file+' · '+ports.length+' priced ports'+(metric==='stock'?' · Cannon stock is unknown in the save':'')+(save_note?' · '+save_note:'');
   table(el('markets'),['Port','Merchant gold',...goods],ports.map(p=>[p.name,p.gold,...p[metric]]));
 }
 async function refresh(){
-  try{const r=await fetch('/market.json');snapshot=await r.json();render();await refreshJournal(snapshot);
-    if(el('historyBox').open){const h=await(await fetch('/history.json')).json();
-      table(el('history'),['Observation','Port / save',...goods.map(x=>x+' (gold)')],h.map(o=>[clock(o.time),o.source==='save'?o.data.file:(o.data.match||'Merchant counter'),...(o.source==='screen'?o.data.prices:Array(6).fill('—'))]));}
-  }catch{el('positionTime').textContent='Tracker connection interrupted. Showing the last received data.';lastFinderState='';el('screen').textContent='Local tracker disconnected · Showing last received figures'}
+  try{const r=await fetch('/market.json');snapshot=await r.json();render();refreshJournal(snapshot);
+    if(el('historyBox').open){let h=await(await fetch('/history.json')).json();
+      table(el('history'),['Observation','Port / save',...goods.map(x=>x+' (gold)')],h.map(o=>[clock(o.time),o.data.current||o.data.file,...(o.data.ports?.find(p=>p.name===o.data.current)?.prices||Array(6).fill('—'))]));}
+  }catch{el('positionTime').textContent='Tracker connection interrupted. Showing the last received data.';lastFinderState='';}
 }
 for(const id of ['query','metric','sort'])el(id).addEventListener('input',render);
 el('historyBox').addEventListener('toggle',refresh);

@@ -1,7 +1,7 @@
 const viewNames = {finder:'Port Finder',port:'In Port',market:'Merchant Ledger',status:'Status',fleet:'Fleet Status',personal:'Personal Status',
   log:"Captain's Log",treasure:'Treasure Map',world:'World Map',pirates:'Top 10 Pirates',pedia:'Pirate-O-Pedia'};
 const byId = id => document.getElementById(id);
-let observations = [], latestSave, renderedKey;
+let latestSave, renderedKey;
 
 function node(tag, text) {
   const result = document.createElement(tag);
@@ -24,41 +24,30 @@ function drawBars(title, pairs) {
   return figure;
 }
 
-function portChart(save) {
-  const figure = node('figure'), canvas = node('canvas');
-  canvas.width = 1000; canvas.height = 480; canvas.className = 'plot';
-  const ctx = canvas.getContext('2d');
-  const ports = save.ports, coords = [...ports.map(p=>p.xy),save.xy];
-  const xs = coords.map(p=>p[0]), ys = coords.map(p=>p[1]);
-  const x0=Math.min(...xs), y1=Math.max(...ys);
-  const scale=Math.min(910/Math.max(1,Math.max(...xs)-x0),400/Math.max(1,y1-Math.min(...ys)));
-  const project = ([x,y]) => [36+(x-x0)*scale,36+(y1-y)*scale];
-  ctx.strokeStyle='#2c484e';
-  for(let x=0;x<1000;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke()}
-  for(let y=0;y<480;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1000,y);ctx.stroke()}
-  const markers=ports.map(port=>{
-    const [x,y]=project(port.xy);
-    ctx.fillStyle=['#f1d781','#ef9189','#7db8fd','#efac79'][port.nation] || '#d8dfcb';
-    ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fill();
-    return {x,y,name:port.name};
-  });
-  const [x,y]=project(save.xy);
-  ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.stroke();
-  const caption=node('figcaption','Saved position (white ring) and merchant ports. Point at a port for its name.');
-  function select(event){
-    const rect=canvas.getBoundingClientRect(), mx=(event.clientX-rect.left)*canvas.width/rect.width, my=(event.clientY-rect.top)*canvas.height/rect.height;
-    const hit=markers.find(p=>Math.hypot(mx-p.x,my-p.y)<12);
-    caption.textContent=hit?hit.name:'Saved position (white ring) and merchant ports';
-  }
-  canvas.setAttribute('aria-label','Relative port positions and the captain’s saved position');
-  canvas.addEventListener('pointermove',select); canvas.addEventListener('click',select);
-  figure.append(caption,canvas);return figure;
-}
-
 function detailsFor(id,save) {
   const box = byId('saveDetails');
   box.replaceChildren();
-  if(!save?.captain || !['status','fleet','personal','world','pirates'].includes(id)) return;
+  if(id==='pedia'){
+    box.append(node('h3','Quartermaster’s field guide'));
+    const list=node('dl');list.className='glossary';
+    for(const [term,meaning] of [
+      ['Port Finder','Compare stock and prices within sailing distance of your saved position.'],
+      ['World Map','Select a town, mission, haven or village for local information. The diamond is your ship.'],
+      ['Governor','Visit the governor for local business. Your port briefing lists known wars and peace treaties.'],
+      ['Merchant','Your buying budget, available cargo space and the buyer’s funds limit a trade run.'],
+      ['Captain’s Log','Recorded voyages, battles and sightings appear here when the game writes a save.'],
+      ['Treasure Map','Your map records show progress toward pirate treasure, relatives, lost cities and Montalban.']
+    ])list.append(node('dt',term),node('dd',meaning));
+    box.append(list);return;
+  }
+  if(!save?.captain){if(id!=='log')box.append(node('p','Waiting for a game save.'));return}
+  if(id==='treasure'){
+    const rows=(save.charts?.maps||[]).filter(m=>m.found||m.pieces);
+    if(rows.length)table(box,['Map','Fragments','Status'],rows.map(m=>[m.name,m.pieces+' / 4',m.found?'Found':'In progress']));
+    else box.append(node('p',save.charts?'No collected map fragments in this save.':'Fragment data is unavailable in this save reading.'));
+    return;
+  }
+  if(id==='log')return;
   const c=save.captain;
   box.append(node('p','From '+save.file+' · '+new Date(save.time*1000).toLocaleString()));
   const stats={status:[['Gold aboard',c.gold],['Crew',c.crew]],fleet:[['Ships',c.ships],['Crew',c.crew],['Cannon',c.cargo[5]]],
@@ -69,7 +58,7 @@ function detailsFor(id,save) {
     box.append(line);
   }
   if(id==='status') box.append(drawBars('Cargo aboard (tons)', ['Food','Luxuries','Goods','Spice','Sugar'].map((s,i)=>[s,c.cargo[i]])));
-  if(id==='world') box.append(portChart(save));
+
   if(id==='pirates' && save.leaderboard.length){
     box.append(drawBars('Gold plundered',save.leaderboard.map(p=>[p.name,p.gold])));
     const wrap=node('div');wrap.className='scroll';
@@ -85,11 +74,12 @@ function selectPage(){
   byId('finder').hidden=id!=='finder';
   byId('inPort').hidden=id!=='port';
   byId('merchants').hidden=id!=='market';
-  const isJournal=!['finder','port','market'].includes(id);
+  byId('atlas').hidden=id!=='world';
+  if(id==='world')drawAtlas();
+  const isJournal=!['finder','port','market','world'].includes(id);
   byId('journal').hidden=!isJournal;
   if(!isJournal)return;
-  const entry=observations.find(x=>x.id===id);
-  const version=[id,entry?.time,latestSave?.time,latestSave?.file].join('|');
+  const version=[id,latestSave?.time,latestSave?.file].join('|');
   if(renderedKey===version)return;
   renderedKey=version;
   byId('pageTitle').textContent=viewNames[id];
@@ -107,15 +97,7 @@ function selectPage(){
       }
     }else savedLog.append(node('p',latestSave?'Restart Quartermaster to load the saved log.':'Waiting for a game save.'));
   }
-  const img=byId('capture'),link=byId('fullFrame');
-  img.hidden=link.hidden=!entry?.time;
-  byId('pageStamp').textContent=entry?.time?'Last observed on this PC · '+new Date(entry.time*1000).toLocaleString():
-    'Waiting for this page. Open it in the foreground game window for at least three seconds.';
-  byId('pageStamp').hidden=id==='log'&&!entry?.time;
-  if(entry?.time){
-    const src='/page/'+id+'?v='+entry.time;
-    img.alt='Latest observed '+viewNames[id]+' screen';img.src=src;link.href=src;
-  } else {img.removeAttribute('src');link.removeAttribute('href')}
+  byId('pageStamp').hidden=true;
   detailsFor(id,latestSave);
 }
 
@@ -127,20 +109,15 @@ for(const [key,title] of Object.entries(viewNames)){
 }
 window.addEventListener('hashchange',selectPage);
 selectPage();
-async function refreshJournal(state){
-  latestSave=state.save;selectPage();
-  const response=await fetch('/pages.json');
-  if(!response.ok)throw new Error('Page readings unavailable');
-  observations=await response.json();selectPage();
+function refreshJournal(state){
+  latestSave=state.save;setAtlasSave(latestSave);selectPage();
 }
 
 const countryNames = ['Spain','England','France','Holland'];
 
-function nearbyTradeRuns(save, origin, radius, capacity, live) {
+function nearbyTradeRuns(save, origin, radius, capacity) {
   if (!Number.isSafeInteger(capacity) || capacity <= 0) return [];
-  const counterMatches = live?.match === origin.name && live.time >= save.time &&
-    live.prices.every((price, i) => price === origin.prices[i]);
-  const stock = counterMatches ? live.stock : origin.stock;
+  const stock=origin.stock;
   const routes = [];
   for (const port of save.ports) {
     const distance = Math.hypot(port.xy[0]-origin.xy[0], port.xy[1]-origin.xy[1]);
@@ -202,8 +179,7 @@ function renderPortHints(){
   }
   const origin=ports.find(p=>p.name===(select.value||save?.current));
   const radius=Number(byId('hintRadius').value), capacity=byId('hintHold').valueAsNumber;
-  const live=snapshot?.live;
-  const key=JSON.stringify([save?.file,save?.time,Boolean(save?.intel),select.value,radius,capacity,live?.match,live?.stock,live?.prices,live?.time>=save?.time]);
+  const key=JSON.stringify([save?.file,save?.time,Boolean(save?.intel),select.value,radius,capacity]);
   if(key===renderedBriefing)return;
   renderedBriefing=key;
   byId('portTitle').textContent=origin?origin.name+' briefing':'In port';
@@ -223,7 +199,7 @@ function renderPortHints(){
   byId('hintRival').textContent=me?'Your piracy rank is #'+me.rank+'.'+(rival?' Next on the leaderboard: '+rival.name+' (#'+rival.rank+').':''):'Pirate rankings appear after a compatible save.';
   byId('hintProgress').textContent=save?.captain?'Campaign progress: '+save.captain.relatives+' relatives found · '+save.captain.cities+' lost cities found.':'';
   byId('hintFood').textContent=origin&&save.captain?'Provisions: '+save.captain.cargo[0]+' tons of food aboard for '+save.captain.crew+' crew. '+origin.name+' quotes '+origin.prices[0]+' gold per ton.':'';
-  const routes=origin&&save?.captain?nearbyTradeRuns(save,origin,radius,capacity,live):[];
+  const routes=origin&&save?.captain?nearbyTradeRuns(save,origin,radius,capacity):[];
   const best=routes[0], manifest=byId('hintManifest'), others=byId('hintAlternatives');
   manifest.replaceChildren();others.replaceChildren();
   byId('hintRoute').textContent=best?'Sail to '+best.name:!origin?'Select a priced port':!Number.isSafeInteger(capacity)||capacity<=0?'Enter your free cargo space':'No profitable run in range';
