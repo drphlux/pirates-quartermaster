@@ -32,7 +32,7 @@ function detailsFor(id,save) {
     const list=node('dl');list.className='glossary';
     for(const [term,meaning] of [
       ['Port Finder','Compare stock and prices within sailing distance of your saved position.'],
-      ['World Map','Select a town, mission, haven or village for local information. The diamond is your ship.'],
+      ['World Map','Select a town, mission, haven or village for local information. The red X marks your saved ship.'],
       ['Governor','Visit the governor for local business. Your port briefing lists known wars and peace treaties.'],
       ['Merchant','Your buying budget, available cargo space and the buyer’s funds limit a trade run.'],
       ['Captain’s Log','Recorded voyages, battles and sightings appear here when the game writes a save.'],
@@ -69,13 +69,14 @@ function detailsFor(id,save) {
 
 function selectPage(){
   const key=location.hash.slice(1);
-  const id=Object.hasOwn(viewNames,key)?key:'finder';
+  const id=Object.hasOwn(viewNames,key)?key:'world';
   for(const b of byId('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.page===id));
   byId('finder').hidden=id!=='finder';
   byId('inPort').hidden=id!=='port';
   byId('merchants').hidden=id!=='market';
+  const showWorld=id==='world' && byId('atlas').hidden;
   byId('atlas').hidden=id!=='world';
-  if(id==='world')drawAtlas();
+  if(showWorld)drawAtlas();
   const isJournal=!['finder','port','market','world'].includes(id);
   byId('journal').hidden=!isJournal;
   if(!isJournal)return;
@@ -110,7 +111,7 @@ for(const [key,title] of Object.entries(viewNames)){
 window.addEventListener('hashchange',selectPage);
 selectPage();
 function refreshJournal(state){
-  latestSave=state.save;setAtlasSave(latestSave);selectPage();
+  latestSave=state.save;loadChartArt(state);setAtlasSave(latestSave);selectPage();
 }
 
 const countryNames = ['Spain','England','France','Holland'];

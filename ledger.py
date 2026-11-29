@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import winreg
 from captains_log import read_log
 from charts import read_charts
+from chart_art import CHART, FLAG_NAMES, installed_art, load_art
 
 ROOT = Path(__file__).resolve().parent
 PORT = 18740
@@ -19,6 +20,8 @@ DB = ROOT / "observations.sqlite3"
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
     SAVES = Path(os.path.expandvars(winreg.QueryValueEx(key, "Personal")[0])) / "My Games" / "Sid Meier's Pirates!"
 GOODS = ["Food", "Luxuries", "Goods", "Spice", "Sugar", "Cannon"]
+UPGRADES = ("Copper plating", "Cotton sails", "Triple hammocks", "Iron scantlings",
+            "Chain shot", "Grape shot", "Fine grain powder", "Bronze cannon")
 STATE = {"save": None, "save_only": True, "save_note": ""}
 LOCK = threading.Lock()
 
@@ -102,7 +105,9 @@ def decode(data):
         kind = integer(city + 24)
         xy = list(struct.unpack_from("<II", data, city))
         if (i < 44 or kind in (4,5,6,7)) and 0 <= xy[0] < 462 and 0 <= xy[1] < 293 and any(xy):
+            variant = integer(info + i * 148 + 4)
             places.append(dict(id=i, name=name, xy=xy, kind=kind, nation=data[city+12],
+                               shipwright=UPGRADES[(i + variant) % 8] if i < 44 and variant <= 2 else None,
                                population=data[city+13]*200, soldiers=data[city+14]*20))
         if not any(prices):
             continue
@@ -170,6 +175,7 @@ def watch_saves():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
+        cache = "no-store"
         if path == "/":
             body = (ROOT / "index.html").read_bytes()
             mime = "text/html; charset=utf-8"
@@ -179,6 +185,14 @@ class Handler(BaseHTTPRequestHandler):
             body, mime = (ROOT / "quartermaster.css").read_bytes(), "text/css; charset=utf-8"
         elif path == "/journal.js":
             body, mime = (ROOT / "journal.js").read_bytes(), "text/javascript; charset=utf-8"
+        elif path.startswith("/art/"):
+            asset = {"/art/caribbean.bmp": CHART, **{f"/art/{name}.png": f"flag_{name}.dds" for name in FLAG_NAMES}}.get(path)
+            try:
+                body, mime = load_art(asset)
+            except (KeyError, OSError, ValueError, struct.error):
+                self.send_error(404)
+                return
+            cache = "private, max-age=3600"
         elif path == "/captains-log.json":
             with LOCK:
                 save = STATE["save"]
@@ -199,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.end_headers()
         self.wfile.write(body)
 
@@ -215,16 +229,18 @@ if __name__ == "__main__":
             import urllib.request
             with urllib.request.urlopen(URL + "/market.json", timeout=3) as response:
                 running = json.load(response)
-                if running.get("version") != "atlas-1":
+                if running.get("version") != "atlas-2":
                     sys.exit("Close the running Quartermaster console and launch again to load the updated atlas.")
                 if "save_note" in running:
-                    os.startfile(URL)
+                    os.startfile(URL + "/#world")
                     sys.exit(0)
         raise
     initialize_history(DB)
-    update(version="atlas-1")
+    art = installed_art()
+    update(version="atlas-2", chart_art=CHART in art, map_flags=[
+        name if f"flag_{name}.dds" in art else None for name in FLAG_NAMES])
     threading.Thread(target=watch_saves, daemon=True).start()
     print(URL, flush=True)
     if "--open" in sys.argv:
-        os.startfile(URL)
+        os.startfile(URL + "/#world")
     server.serve_forever()

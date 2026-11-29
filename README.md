@@ -8,7 +8,9 @@ Install Python 3.10 or newer and run **Start Pirates Quartermaster.cmd**. The se
 
 ## World Map
 
-Open **World Map** to explore the Caribbean. Quartermaster draws the terrain, ship marker and named locations directly from the save. Click a marker or use the place selector for population, garrison, faction and recorded leads. Ports with market data also offer a stock and price list and a link to their briefing.
+Quartermaster opens on the World Map. It reads the original 6144 × 3870 parchment chart and national flag icons from the game's installed `Assets/Pak*.FPK` archives. Place the project folder inside the game directory or set `PIRATES_GAME_DIR` to your game directory before starting. With no installed artwork it uses the terrain grid in the save. The public project contains only code.
+
+Select **Chart layer → Food** or another commodity. **Show** switches port labels between price per unit and merchant stock. The sidebar lists the five nearest suppliers with known stock, measured from your saved ship. Click a supplier, a marker or its label to inspect the full market, merchant purse, garrison, population, shipwright upgrade and recorded local reports. Cannon prices are available. Merchant cannon quantities remain unknown.
 
 Drag to pan, scroll or pinch to zoom, and use **My ship** or **Full map** to change the view. On a keyboard, focus the map and use the arrow keys and +/−. The settlement and name switches control map detail.
 
@@ -32,4 +34,4 @@ Distances are straight-line map units. Prices and ship or mission reports descri
 
 Run `python -m unittest discover -s tests`. `GET /market.json` serves the latest decoded save. `GET /captains-log.json` returns chronological log entries and save metadata. `GET /history.json` returns recent saved observations.
 
-Save-field interpretation draws on Jack Langsdorf’s [Pirates! save-format research](https://gist.github.com/pmartinez8241/56c8bf911646640ef3ba114959c8f2e7). The atlas and interface are drawn locally with original styling. The source is available under the [MIT license](LICENSE).
+Save-field interpretation draws on Jack Langsdorf's [Pirates! save-format research](https://gist.github.com/pmartinez8241/56c8bf911646640ef3ba114959c8f2e7). The source is available under the [MIT license](LICENSE). Game artwork is loaded locally from the player's installation.

@@ -37,3 +37,9 @@ label{font-size:.9rem;color:var(--muted)}.controls label{display:grid;gap:4px}se
 @media(max-width:760px){.atlas-layout,.finder-layout{grid-template-columns:minmax(0,1fr)}.mast,main,nav{width:94%}nav{margin-bottom:16px}.mast{padding:12px 0}section,details{padding:15px}.chartpanel canvas{max-height:225px}.maptools{gap:5px}#atlasCanvas{height:47vh;min-height:300px}td,th{padding:6px}.atlas-layout aside{min-width:0}}
 #atlasFrame:fullscreen{background:#15486d;padding:12px;overflow:auto;align-content:start}
 #atlasFrame:fullscreen #atlasCanvas{height:calc(100vh - 200px)}
+.atlas-layout aside section{height:auto}.atlas-layout aside{display:grid;align-content:start;gap:12px;min-width:0}
+.market-layer{margin:7px 0 10px}.market-layer label{display:inline-flex;align-items:center;gap:6px}
+.near-quote{border-top:1px solid var(--line);padding:7px 0}.near-quote small{display:block;color:var(--muted)}
+#atlasIntel h4{margin:12px 0 4px;color:#793e21}#atlasIntel p{margin:6px 0}
+#atlasIntel th,#atlasIntel td{padding:6px 3px}
+#atlasIntel small{display:block}#chartSource{font-weight:650}

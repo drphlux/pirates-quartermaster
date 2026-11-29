@@ -41,10 +41,13 @@
 <div class="maptools"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
 <output id="atlasZoom" aria-label="Zoom level">1.0×</output><button type="button" id="fitWorld">Full map</button><button type="button" id="myShip">My ship</button><button type="button" id="expandMap">Full screen</button>
 <label><input type="checkbox" id="minorSites" checked> Settlements</label><label><input id="atlasLabels" type="checkbox" checked> Names</label></div>
+<div class="maptools market-layer"><label>Chart layer <select id="mapGood"><option value="">Ports and settlements</option><option value="0">Food</option><option value="1">Luxuries</option><option value="2">Goods</option><option value="3">Spice</option><option value="4">Sugar</option><option value="5">Cannon</option></select></label>
+<label>Show <select id="mapMeasure" disabled><option value="price">Price per unit</option><option value="stock">Merchant stock</option></select></label></div>
 <canvas id="atlasCanvas" tabindex="0" aria-label="Caribbean map. Arrow keys pan, plus and minus zoom. All sites are also available in the place selector."></canvas>
 <div class="maptools"><label>Find a place <select id="atlasSites"><option value="">Choose a port or settlement</option></select></label></div>
-<p class="note" id="atlasStamp">White diamond marks your ship. Markers show national flags by colour.</p></section>
-<aside><section id="atlasIntel" aria-live="polite"><h3>Harbour information</h3><p>Select a marker or choose a place from the list.</p></section></aside></div></main>
+<p class="note"><span id="chartSource"></span> <span id="atlasStamp">Waiting for a game save.</span></p></section>
+<aside><section id="atlasIntel" aria-live="polite"><h3>Harbour information</h3><p>Select a marker or choose a place from the list.</p></section>
+<section id="nearMarkets" aria-live="polite" hidden></section></aside></div></main>
 <main id="journal" hidden>
 <section><h2 id="pageTitle"></h2><div id="savedLog" hidden></div><p id="pageStamp"></p>
 
