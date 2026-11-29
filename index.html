@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pirates’ Quartermaster</title>
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",sans-serif;background:#102529;color:#f5f1dd}body{max-width:1180px;margin:auto;padding:28px}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:2.8rem;margin:0}h2{font-size:1.55rem;margin:0}header,section,details{margin-bottom:22px}section,details{background:#193337;border:1px solid #395354;border-radius:9px;padding:18px}p{color:#c8d3c7;margin:8px 0 14px}input,select{color:inherit;background:#102529;border:1px solid #718781;padding:7px;border-radius:4px}label{display:inline-block;margin:0 16px 8px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.94rem}td,th{text-align:right;font-variant-numeric:tabular-nums;padding:8px;border-bottom:1px solid #385151}th{color:#edd198;font-weight:600}th:first-child,td:first-child{text-align:left}summary{cursor:pointer}#history{max-height:30vh;overflow:auto}strong{color:#efd8a2}small{color:#b9cbbe}
+</style>
+<style>
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}nav button{font:inherit;background:#193337;color:#e8ecdb;border:1px solid #395354;border-radius:5px;padding:8px 11px;cursor:pointer}nav button[aria-pressed=true]{color:#172b2e;background:#ead29a;border-color:#ead29a}
+#capture{display:block;width:100%;height:auto;border-radius:6px;margin-top:10px}#capture[hidden],[hidden]{display:none!important}#summary{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}#summary p{margin:0;padding:8px 13px;border-left:2px solid #c1a571}.plot{display:block;max-width:100%;height:auto;background:#112b32;border-radius:5px}.bars{display:grid;gap:5px;max-width:640px}.bar{display:grid;grid-template-columns:minmax(100px,1fr) 3fr auto;align-items:center;gap:8px}.bar progress{width:100%;accent-color:#d6b575}figure{margin:12px 0}figcaption{color:#c8d3c7;margin-bottom:7px}details div.scroll{margin-top:12px}a{color:#f1d79f}
+</style>
+<header><h1>Pirates’ Quartermaster</h1><p id="campaign">Reading game saves…</p></header>
+<nav id="tabs" aria-label="Dashboard pages"></nav>
+<main id="journal" hidden>
+<section><h2 id="pageTitle"></h2><p id="pageStamp"></p>
+<a id="fullFrame" target="_blank" rel="noopener" hidden><img id="capture" alt="" hidden></a>
+<div id="saveDetails"></div></section>
+</main>
+<main id="merchants">
+<section><h2>Merchant counter</h2><p id="screen"></p><div class="scroll" id="live"></div></section>
+<section><h2>Port markets</h2><p id="saved"></p>
+<label>Port <input id="query" type="search" placeholder="Filter by name"></label>
+<label>Show <select id="metric"><option value="prices">Price in gold</option><option value="stock">Merchant stock</option></select></label>
+<label>Sort by <select id="sort"><option value="">Port name</option></select></label>
+<div class="scroll" id="markets"></div></section>
+<details id="historyBox"><summary>Recent observations</summary><div id="history"></div></details>
+</main>
+<script src="/journal.js"></script>
+<script>
+const goods=['Food','Luxuries','Goods','Spice','Sugar','Cannon'];
+const el=id=>document.getElementById(id);
+const clock=t=>new Date(t*1000).toLocaleString();
+const printable=x=>x==null?'—':x;
+let snapshot=null;
+function table(target,head,rows){
+  const tab=document.createElement('table'), header=tab.createTHead().insertRow(), body=tab.createTBody();
+  head.forEach(x=>{const th=document.createElement('th');th.textContent=x;header.append(th)});
+  rows.forEach(row=>{const tr=body.insertRow();row.forEach(x=>tr.insertCell().textContent=printable(x))});
+  target.replaceChildren(tab);
+}
+for(const [i,name] of goods.entries()){el('sort').add(new Option(name,i))}
+function render(){
+  if(!snapshot)return;
+  const {save,live,screen,save_note}=snapshot;
+  el('campaign').textContent=save?save.header.split('|').join(' · '):'Waiting for a game save';
+  el('screen').textContent=screen+(live?' · Last read '+clock(live.time)+(live.match?' · Prices match '+live.match:'')+' · Merchant gold '+live.gold:'');
+  if(live)table(el('live'),['Commodity','Price (gold)','Stock'],goods.map((g,i)=>[g,live.prices[i],live.stock[i]+(i===5?' guns':' tons')]));
+  if(!save)return;
+  const metric=el('metric').value, sort=el('sort').value;
+  const ports=save.ports.filter(p=>p.name.toLowerCase().includes(el('query').value.toLowerCase()));
+  ports.sort((a,b)=>sort!=='' && a[metric][sort]!=null && b[metric][sort]!=null && a[metric][sort]!==b[metric][sort] ?
+    (metric==='prices'?1:-1)*(a[metric][sort]-b[metric][sort]):a.name.localeCompare(b.name));
+  el('saved').textContent='Last save '+clock(save.time)+' · '+save.file+' · '+ports.length+' priced ports'+(metric==='stock'?' · Cannon stock requires a counter reading':'')+(save_note?' · '+save_note:'');
+  table(el('markets'),['Port','Merchant gold',...goods],ports.map(p=>[p.name,p.gold,...p[metric]]));
+}
+async function refresh(){
+  try{const r=await fetch('/market.json');snapshot=await r.json();render();await refreshJournal(snapshot);
+    if(el('historyBox').open){const h=await(await fetch('/history.json')).json();
+      table(el('history'),['Observation','Port / save',...goods.map(x=>x+' (gold)')],h.map(o=>[clock(o.time),o.source==='save'?o.data.file:(o.data.match||'Merchant counter'),...(o.source==='screen'?o.data.prices:Array(6).fill('—'))]));}
+  }catch{el('screen').textContent='Local tracker disconnected · Showing last received figures'}
+}
+for(const id of ['query','metric','sort'])el(id).addEventListener('input',render);
+el('historyBox').addEventListener('toggle',refresh);
+refresh();setInterval(refresh,3000);
+</script></html>

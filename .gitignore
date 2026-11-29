@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3*
+*.db
+*.exe
+*.dll
+*.zip
+*.pirates_savegame
+*.png
+*.jpg
+*.jpeg
+*.log
+*.env
