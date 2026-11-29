@@ -93,10 +93,25 @@ function selectPage(){
   if(renderedKey===version)return;
   renderedKey=version;
   byId('pageTitle').textContent=viewNames[id];
+  const savedLog=byId('savedLog');
+  savedLog.hidden=id!=='log';
+  if(id==='log'){
+    savedLog.replaceChildren();
+    const entries=latestSave?.intel?.log;
+    if(Array.isArray(entries)){
+      savedLog.append(node('p',entries.length+' saved events · '+latestSave.file+' · '+new Date(latestSave.time*1000).toLocaleString()));
+      if(entries.length){
+        const wrap=node('div');wrap.className='scroll';
+        table(wrap,['Game month','Event','Place'],entries.slice().reverse().map(row=>[row.date,row.title,row.place||'—']));
+        savedLog.append(wrap);
+      }
+    }else savedLog.append(node('p',latestSave?'Restart Quartermaster to load the saved log.':'Waiting for a game save.'));
+  }
   const img=byId('capture'),link=byId('fullFrame');
   img.hidden=link.hidden=!entry?.time;
   byId('pageStamp').textContent=entry?.time?'Last observed on this PC · '+new Date(entry.time*1000).toLocaleString():
     'Waiting for this page. Open it in the foreground game window for at least three seconds.';
+  byId('pageStamp').hidden=id==='log'&&!entry?.time;
   if(entry?.time){
     const src='/page/'+id+'?v='+entry.time;
     img.alt='Latest observed '+viewNames[id]+' screen';img.src=src;link.href=src;
@@ -113,9 +128,10 @@ for(const [key,title] of Object.entries(viewNames)){
 window.addEventListener('hashchange',selectPage);
 selectPage();
 async function refreshJournal(state){
+  latestSave=state.save;selectPage();
   const response=await fetch('/pages.json');
   if(!response.ok)throw new Error('Page readings unavailable');
-  observations=await response.json(); latestSave=state.save;selectPage();
+  observations=await response.json();selectPage();
 }
 
 const countryNames = ['Spain','England','France','Holland'];

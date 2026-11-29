@@ -16,6 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import winreg
+from captains_log import read_log
 from pages import PAGES, identify, init_pages, page_index, store_page
 
 ROOT = Path(__file__).resolve().parent
@@ -34,11 +35,10 @@ def update(**fields):
         STATE.update(fields)
 
 
-def port_intelligence(data, cities, names):
+def port_intelligence(data, cities, names, header=""):
     log = cities + 128 * (32 + 148)
     world = log + 1000 * 28 + 4
     quests = world + 30 * 32
-    factions = ("Spanish", "English", "French", "Dutch")
     leads = []
 
     def add(city, source, title, stamp=None):
@@ -59,30 +59,19 @@ def port_intelligence(data, cities, names):
         elif kind in (10, 12, 13, 14) and purpose in purposes:
             add(city, "World activity", purposes[purpose])
 
-    # Read the fixed log slots by event type and order reports by game time.
-    reports = {5: "Governor sailing here", 6: "Pirate attack reported", 15: "Pirate hunter departure",
-               64: "Treasure fleet reported en route"}
-    for i in range(1000):
-        offset = log + i * 28
-        event, subject = data[offset], data[offset + 4]
-        detail, _, stamp = struct.unpack_from("<3I", data, offset + 8)
-        if event in reports:
-            add(subject, "Captain’s Log", reports[event], stamp)
-        elif event == 66 and subject < len(factions):
-            add(detail, "Captain’s Log", factions[subject] + " smuggler reported en route", stamp)
-        elif event == 68:
-            villain = {40: "Colonel Mendoza", 41: "Baron Raymondo", 42: "Marquis Montalban"}.get(detail)
-            add(subject, "Captain’s Log", (villain or "Villain") + " sighted", stamp)
-        elif event in (39, 69):
-            add(detail, "Captain’s Log", "Criminal captured" if event == 39 else "Wanted criminal reported", stamp)
+    now = struct.unpack_from("<I", data, world + 23 * 32 + 28)[0]
+    cursor = struct.unpack_from("<I", data, quests + 64 * 32)[0]
+    entries = read_log(data, log, names, cursor, now, header)
+    for entry in entries:
+        if entry["lead"]:
+            add(entry["city"], "Captain’s Log", entry["lead"], entry["ticks"])
     relations = []
     for first in range(4):
         for second in range(first + 1, 4):
             state = struct.unpack_from("<I", data, world + (16 + first) * 32 + (second - 1) * 4)[0]
             if state == 1 or state & 255 == 255:
                 relations.append(dict(nations=[first, second], state="war" if state == 1 else "peace"))
-    now = struct.unpack_from("<I", data, world + 23 * 32 + 28)[0]
-    return dict(leads=leads, ticks=now, relations=relations)
+    return dict(leads=leads, ticks=now, relations=relations, log=entries)
 
 
 def decode(data):
@@ -139,7 +128,7 @@ def decode(data):
                                 towns=towns, promotions=promotions, treasures=treasures, items=items))
     valid_ranks = sorted(row["rank"] for row in leaderboard) == list(range(1,11))
     return dict(header=header, current=names[last_port] if last_port < len(names) else "", ports=ports,
-                captain=captain, xy=position, intel=port_intelligence(data, cities, names),
+                captain=captain, xy=position, intel=port_intelligence(data, cities, names, header),
                 leaderboard=sorted(leaderboard, key=lambda row: row["rank"]) if valid_ranks else [])
 
 
@@ -356,6 +345,11 @@ class Handler(BaseHTTPRequestHandler):
             body, mime = row[0], "image/jpeg"
         elif path == "/journal.js":
             body, mime = (ROOT / "journal.js").read_bytes(), "text/javascript; charset=utf-8"
+        elif path == "/captains-log.json":
+            with LOCK:
+                save = STATE["save"]
+                payload = dict(file=save["file"], time=save["time"], entries=save["intel"]["log"]) if save else dict(file=None, time=None, entries=[])
+            body, mime = json.dumps(payload).encode(), "application/json"
         elif path == "/market.json":
             with LOCK:
                 body = json.dumps(STATE).encode()
@@ -380,6 +374,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    save_only = "--save-only" in sys.argv
+    update(save_only=save_only)
+    if save_only:
+        update(screen="Save-only mode. Screen capture is off.")
     init_pages(DB)
     with sqlite3.connect(DB) as con:
         con.execute("CREATE TABLE IF NOT EXISTS observations (stamp REAL, source TEXT, payload TEXT)")
@@ -389,11 +387,14 @@ if __name__ == "__main__":
         if exc.winerror == 10048 and "--open" in sys.argv:
             import urllib.request
             with urllib.request.urlopen(URL + "/market.json", timeout=3) as response:
-                if "save_note" in json.load(response):
+                running = json.load(response)
+                if save_only and not running.get("save_only"):
+                    sys.exit("Close the running Quartermaster server before starting save-only mode.")
+                if "save_note" in running:
                     os.startfile(URL)
                     sys.exit(0)
         raise
-    for job in (watch_saves, watch_screen):
+    for job in ((watch_saves,) if save_only else (watch_saves, watch_screen)):
         threading.Thread(target=job, daemon=True).start()
     print(URL, flush=True)
     if "--open" in sys.argv:

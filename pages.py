@@ -4,7 +4,6 @@ from contextlib import closing
 import sqlite3
 import time
 
-from PIL import Image
 
 PAGES = {"status": "Status", "fleet": "Fleet Status", "personal": "Personal Status",
          "log": "Captain's Log", "treasure": "Treasure Map", "world": "World Map",
@@ -12,6 +11,8 @@ PAGES = {"status": "Status", "fleet": "Fleet Status", "personal": "Personal Stat
 
 
 def identify(frame):
+    from PIL import Image
+
     if abs(frame.width / frame.height - 16 / 9) > .035:
         return None
     strip = frame.resize((960, 540), Image.Resampling.BILINEAR).convert("RGB")
@@ -39,6 +40,8 @@ def init_pages(database):
 
 
 def store_page(database, page, frame, stamp=None):
+    from PIL import Image
+
     stamp = time.time() if stamp is None else stamp
     img = frame.copy()
     img.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
