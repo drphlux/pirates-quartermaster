@@ -28,7 +28,7 @@ Drag to pan, scroll or pinch to zoom, and use **My ship** or **Full map** to cha
 | Top 10 Pirates | Rankings, plunder and career statistics. |
 | Pirate-O-Pedia | A short offline field guide to the companion’s views and game terms. |
 
-Distances are straight-line map units. Prices and ship or mission reports describe the saved moment. The tracker reads game saves without modifying them. Numerical observation history is stored locally in `observations.sqlite3`. On upgrade, the old cached page images are removed.
+Distances are straight-line map units. Prices and ship or mission reports describe the saved moment. The tracker reads game saves without modifying them. Numerical observation history is stored locally in `observations.sqlite3`.
 
 ## Development
 

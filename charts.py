@@ -1,4 +1,4 @@
-"""Turn the game's save-backed map grids into portable chart data."""
+"""Decode the elevation grid and treasure maps in a Pirates! save."""
 import base64
 import struct
 import zlib

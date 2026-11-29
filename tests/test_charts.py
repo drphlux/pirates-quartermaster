@@ -1,3 +1,4 @@
+"""Check the orientation of saved terrain and the count of treasure map pieces."""
 import base64
 import struct
 import unittest

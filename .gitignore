@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+# Local databases and game files
 *.sqlite3*
 *.db
 *.exe

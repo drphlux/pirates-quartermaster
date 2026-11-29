@@ -1,5 +1,6 @@
 @echo off
 setlocal
+rem Start the local dashboard from its installation directory.
 title Pirates' Quartermaster
 cd /d "%~dp0"
 if exist ".venv\Scripts\python.exe" (

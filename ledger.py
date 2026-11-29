@@ -142,7 +142,7 @@ def decode(data):
 def initialize_history(database):
     with sqlite3.connect(database) as con:
         con.execute("CREATE TABLE IF NOT EXISTS observations (stamp REAL, source TEXT, payload TEXT)")
-        con.execute("DROP TABLE IF EXISTS pages")  # Retired page-image cache.
+        con.execute("DROP TABLE IF EXISTS pages")  # Migrate older observation databases.
 
 def remember(source, record):
     with sqlite3.connect(DB, timeout=5) as con:
