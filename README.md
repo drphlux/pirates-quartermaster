@@ -2,9 +2,36 @@
 
 A local Windows companion for Sid Meier’s Pirates! (2004, Steam edition). The dashboard reads the newest `.pirates_savegame` in the game's Windows Documents directory. It updates after the game saves, including arrival saves.
 
-## Run
+## Installation guide for Windows (Steam)
 
-Install Python 3.10 or newer and run **Start Pirates Quartermaster.cmd**. The server uses the Python standard library and opens <http://127.0.0.1:18740>. Close its console to stop it. When upgrading, close the previous Quartermaster console before relaunching.
+Do this once on the PC where you play Sid Meier's Pirates! You can do the whole setup with File Explorer and your browser.
+
+1. **Install Python.** Skip this step if you already have Python 3.10 or newer. For a typical Intel or AMD Windows PC, choose **Windows installer (64-bit)** under a stable Python 3 release. Open the downloaded installer, tick **Add python.exe to PATH** on the first screen, then click **Install Now**. [Download Python for Windows](https://www.python.org/downloads/windows/)
+
+2. **Download and unpack Quartermaster.** Download the ZIP below. In **Downloads**, right-click `pirates-quartermaster-main.zip`, choose **Extract All…**, then **Extract**. Open the extracted folders until you can see **Start Pirates Quartermaster.cmd** and **ledger.py** together. [Download Quartermaster ZIP](https://github.com/drphlux/pirates-quartermaster/archive/refs/heads/main.zip)
+
+3. **Find your Pirates! folder.** In the Steam **Library**, right-click **Sid Meier's Pirates!** and choose **Manage → Browse local files**. File Explorer opens the folder containing **Pirates!.exe** and **Assets**. Leave that window open.
+
+4. **Copy Quartermaster into the game folder.** In the Downloads window, go up one level and copy the **folder** that contains the launcher and `ledger.py`. Paste that folder into the game folder you opened in step 3. Open the pasted folder. The launcher should now be exactly one folder below **Pirates!.exe**, for example `Sid Meier's Pirates!\pirates-quartermaster-main\Start Pirates Quartermaster.cmd`.
+
+5. **Start the dashboard.** Double-click **Start Pirates Quartermaster.cmd** in the pasted folder. Windows may hide the `.cmd` ending and show it as **Start Pirates Quartermaster**. A terminal window opens, followed by the World Map in your browser. Leave the terminal open while playing. You can also [open the World Map directly](http://127.0.0.1:18740/#world).
+
+6. **Check that it sees your game.** Load your captain in Pirates! and save the game. Within a few seconds, the dashboard should show your captain's name and a save time. Click **My ship**, then select a port to see its prices and stock. The footer says **Original game chart** when Quartermaster finds the installed map artwork.
+
+### Starting and stopping next time
+
+Double-click the same launcher whenever you want the dashboard. Close the **Pirates' Quartermaster** terminal window to stop the service. Closing the browser tab leaves the service running.
+
+### Common first-run problems
+
+| What you see | What to do |
+| --- | --- |
+| The launcher asks for Python 3.10 or newer. | Complete step 1, close the launcher window, then double-click the launcher again. |
+| The browser says it cannot connect. | Start Quartermaster with the launcher and leave its terminal open. When the terminal prints `http://127.0.0.1:18740`, refresh the browser tab. |
+| The dashboard says **Waiting for a game save**. | Make a save in the game. Look in **Documents → My Games → Sid Meier's Pirates!** for a file ending in `.pirates_savegame`. Quartermaster checks the Documents folder for your Windows account. |
+| The map footer says **Save terrain**. | Check the folder layout in step 4. The folder containing the launcher should sit directly beside the game's **Assets** folder. Close the Quartermaster terminal and launch it again after moving the folder. |
+
+To **update** an existing installation, close the Quartermaster terminal, extract a fresh ZIP, and copy the files from inside the extracted project folder into your existing Quartermaster folder. Choose **Replace the files in the destination**, then start the launcher again. This preserves your local history in `observations.sqlite3`.
 
 ## World Map
 
