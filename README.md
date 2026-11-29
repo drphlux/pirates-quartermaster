@@ -1,6 +1,10 @@
 # Pirates’ Quartermaster
 
-A local Windows companion for Sid Meier’s Pirates! (2004, Steam edition). The dashboard reads the newest `.pirates_savegame` in the game's Windows Documents directory. It updates after the game saves, including arrival saves.
+**Pirates' Quartermaster starts a local web server on your Windows PC** for Sid Meier's Pirates! (2004, Steam edition). Double-click `Start Pirates Quartermaster.cmd` and the launcher opens the World Map in your browser. The dashboard address is **http://127.0.0.1:18740**. That address points back to your own PC, so the dashboard is accessible only from that computer. Once installed, Quartermaster works offline.
+
+While the server is running, it checks your game's save folder every two seconds. When it finds a new or updated save, it reads the file and the dashboard refreshes automatically. Your ship's position, prices and reports all describe the moment the game last saved. To see a trade you just made, save the game again.
+
+Use the dashboard to find **which nearby port has cheap food in stock**, compare the **highest price in range** for cargo you want to sell, or click a town on the map to inspect its merchant, garrison and shipwright. You can also review your fleet, crew, Captain's Log and recorded mission leads. Quartermaster reads your saves without changing them and keeps its observation history on your PC.
 
 ## Installation guide for Windows (Steam)
 
@@ -14,7 +18,7 @@ Do this once on the PC where you play Sid Meier's Pirates! You can do the whole 
 
 4. **Copy Quartermaster into the game folder.** In the Downloads window, go up one level and copy the **folder** that contains the launcher and `ledger.py`. Paste that folder into the game folder you opened in step 3. Open the pasted folder. The launcher should now be exactly one folder below **Pirates!.exe**, for example `Sid Meier's Pirates!\pirates-quartermaster-main\Start Pirates Quartermaster.cmd`.
 
-5. **Start the dashboard.** Double-click **Start Pirates Quartermaster.cmd** in the pasted folder. Windows may hide the `.cmd` ending and show it as **Start Pirates Quartermaster**. A terminal window opens, followed by the World Map in your browser. Leave the terminal open while playing. You can also [open the World Map directly](http://127.0.0.1:18740/#world).
+5. **Start the local web server.** Double-click **Start Pirates Quartermaster.cmd** in the pasted folder. Windows may hide the `.cmd` ending and show it as **Start Pirates Quartermaster**. The terminal window runs the server and prints its address. Your browser opens the dashboard in a separate window or tab. Leave the terminal open while playing. [Open the World Map on this PC](http://127.0.0.1:18740/#world)
 
 6. **Check that it sees your game.** Load your captain in Pirates! and save the game. Within a few seconds, the dashboard should show your captain's name and a save time. Click **My ship**, then select a port to see its prices and stock. The footer says **Original game chart** when Quartermaster finds the installed map artwork.
 
